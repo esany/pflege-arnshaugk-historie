@@ -4,7 +4,9 @@ Contract: https://github.com/esany/Zettelkasten/blob/768d1e872a758792ebcdae24538
 Only this report is inspected. GitHub binds both checks to the consumer commit.
 Any change to the source requires an independent review of the local expectations.
 """
+import copy
 import hashlib
+import json
 from pathlib import Path
 import unittest
 
@@ -45,7 +47,44 @@ def project(raw):
     return edition, search, conflict
 
 
+# Independent acceptance table, maintained separately from the reader.
+EXPECTED = (
+    dict(id="HE", lines=[184, 194], status="reported",
+         claim={"wording": "in Grune", "editorial": "Mönchgrün", "original_inspected": False},
+         scope="Lampe 420, EX-U2-0009",
+         limits=["A/B edition only", "copies not inspected"],
+         alternatives=[], supersedes=None),
+    dict(id="HN", lines=[215, 223], status="bounded-negative",
+         claim={"place": "Ranis", "secure_hit": False},
+         scope="DO-UB I, modern forms in text and index",
+         limits=["B", "historical variants and other corpora open", "period unspecified"],
+         alternatives=[], supersedes=None),
+    dict(id="HD", lines=[227, 235], status="conflict",
+         claim={"name": "Knauwe villa", "foundation_established": False},
+         scope="modern accounts of Saalfeld monastic estate",
+         limits=["D", "primary source unresolved"],
+         alternatives=["1374", "1378"], supersedes=None),
+)
+
+
+def check_projection(records):
+    source = {
+        "repo": "esany/pflege-arnshaugk-historie",
+        "ref": "9551660f143f7215987d47d60aa9364c36aab6e1",
+        "path": "docs/research/cases/u2-knau-orlagau-quellenbefunde.md",
+        "blob": "4b00d9070721f9d7360ccbfed795697bd348214f",
+    }
+    wanted = [dict(row, source=source, version=1, instance=source["path"]) for row in EXPECTED]
+    def canonical(value):
+        return json.dumps(value, sort_keys=True, allow_nan=False)
+    if canonical(records) != canonical(wanted):
+        raise ValueError("unapproved WK-1 projection")
+
+
 class Positive(unittest.TestCase):
+    def test_complete_local_contract(self):
+        check_projection(project(REPORT.read_bytes()))
+
     def test_scoped_readings(self):
         a, b, c = project(REPORT.read_bytes())
         self.assertEqual(a["claim"]["wording"], "in Grune")
@@ -68,11 +107,30 @@ class Negative(unittest.TestCase):
             project(REPORT.read_bytes() + b"\n")
 
     def test_no_promotion(self):
-        a, b, c = project(REPORT.read_bytes())
-        self.assertIs(a["claim"]["original_inspected"], False)
-        self.assertNotEqual(b["scope"], "all sources")
-        self.assertEqual(len(set(c["alternatives"])), 2)
-        self.assertIs(c["claim"]["foundation_established"], False)
+        records = project(REPORT.read_bytes())
+        check_projection(records)
+        changes = [
+            (0, "claim.original_inspected", True),
+            (0, "claim.wording", "Mönchgrün"),
+            (1, "scope", "alle mittelalterlichen Quellen"),
+            (1, "claim.secure_hit", 0),
+            (2, "alternatives", ["1378"]),
+            (2, "claim.foundation_established", True),
+            (0, "limits", []),
+            (1, "source.ref", "0" * 40),
+            (2, "lines", [1, 2]),
+        ]
+        for number, path, value in changes:
+            altered = copy.deepcopy(records)
+            target = altered[number]
+            *parts, key = path.split(".")
+            for part in parts:
+                target = target[part]
+            target[key] = value
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                check_projection(altered)
+        with self.assertRaises(ValueError):
+            check_projection(records[:-1])
 
 
 if __name__ == "__main__":
