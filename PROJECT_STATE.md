@@ -382,6 +382,8 @@ Zusätzliche aktuelle Prior-Art-/Operational-Inputs:
 
 ## 7. Development & Verification #59
 
+**WK-1 · begrenzte Anbindung unter #59.** [Lokale Regression](tools/document_evidence/tests/test_wk1.py) zum [U2-Bericht](docs/research/cases/u2-knau-orlagau-quellenbefunde.md) mit positiver und negativer Gegenprobe in Project Assurance. Technische Zuordnung über IMP-WK1-001. Der Stand ist vor Freigabe am PR zu prüfen. Die externe Abdeckung führt [Grundmotor #16](https://github.com/esany/grundmotor/issues/16). Keine Änderung von Forschungsstand, Priorität oder Owner-Abnahme.
+
 #59 implementiert und verifiziert akzeptierte Requirements. Es ist keine eigene Produktphase und kein Scope-Owner.
 
 Delivery Coverage:
