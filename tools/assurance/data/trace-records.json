@@ -986,6 +986,47 @@
         "docs/architecture/fresh-rebuild-conception-20260923.md"
       ],
       "notes": "Owner/workflow evidence, not historical evidence. WP1 provenance resolution worked, but the owner-facing output was too machine-oriented. The follow-up must be excerpt-centered, not presentation-first: Zotero remains bibliographic/archival management and attachment reference; the source-file layer supplies exact bytes; Histo-Orla owns scientific Research State. The useful research unit is a provenance-bound Excerpt/Findspot tied to the exact inspected Instance/Derivative and Source, preserving original text/image context, uncertainty and links to Finding/Interpretation. A visual composition is only a derived projection of that state. The next discriminator is an excerpt-centered owner-facing workflow/view using the existing #49/#50/#51/#55 boundaries plus WP1."
+    },
+    {
+      "id": "IMP-WK1-001",
+      "kind": "implementation",
+      "status": "implemented",
+      "materiality": "local-reversible",
+      "requirement_refs": [
+        "REQ-SRC-001",
+        "REQ-SRC-002",
+        "REQ-SRC-004",
+        "REQ-WF-001",
+        "REQ-STATE-001"
+      ],
+      "driver_refs": [
+        "G-004",
+        "G-006",
+        "N-006",
+        "P-004"
+      ],
+      "governance_refs": [
+        "GOV-AGENTS",
+        "GOV-NONREG"
+      ],
+      "decision_refs": [],
+      "implementation_refs": [],
+      "implementation_files": [
+        "tools/document_evidence/tests/test_wk1.py",
+        ".github/workflows/project-assurance.yml",
+        "tools/assurance/data/trace-records.json",
+        "PROJECT_STATE.md"
+      ],
+      "verification_refs": [
+        "tools/document_evidence/tests/test_wk1.py",
+        "issue:#59",
+        "issue:#63"
+      ],
+      "decision_not_required_reason": "Local regression using the existing document evidence checks. No change to source identity, scholarly records or system architecture.",
+      "feedback_outcome": null,
+      "requires_delta": false,
+      "delta_refs": [],
+      "notes": "WK-1 requested by owner. Test report-local readings in U2 with the document and evidence boundaries of #50. Keep editorial identification, bounded search and unresolved dates distinct. Separate positive and negative checks on each tested commit, actual integration evidence in the PR and esany/grundmotor#16. Does not confer scholarly or owner acceptance."
     }
   ]
 }

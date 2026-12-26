@@ -76,3 +76,16 @@ jobs:
           else
             python tools/assurance/validate.py
           fi
+
+      - name: Check out the exact WK-1 source revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: wk1-head
+          persist-credentials: false
+      - name: WK-1 positiv 768d1e872a758792ebcdae24538c26512749bb4b
+        working-directory: wk1-head
+        run: python tools/document_evidence/tests/test_wk1.py Positive -v
+      - name: WK-1 negativ 768d1e872a758792ebcdae24538c26512749bb4b
+        working-directory: wk1-head
+        run: python tools/document_evidence/tests/test_wk1.py Negative -v
